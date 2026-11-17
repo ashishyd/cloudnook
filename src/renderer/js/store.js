@@ -10,6 +10,7 @@ export const DEFAULTS = {
     temp: 'c', wind: 'kmh', precip: 'mm', clock24: false,
     animations: true, launchAtLogin: false,
     snoozeMinutes: 10,
+    brief: false, briefTime: '08:00', briefLast: '',
     globalHotkey: 'CommandOrControl+Shift+Space',
     privacyAccepted: false,
   },

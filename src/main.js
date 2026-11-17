@@ -5,7 +5,9 @@ const {
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
-const { processDueItems, snoozeMs } = require('./shared/schedule.cjs');
+const { processDueItems, snoozeMs, todayStr } = require('./shared/schedule.cjs');
+const { briefStatus, buildBrief } = require('./shared/brief.cjs');
+const startedAt = Date.now();
 const storeFile = require('./shared/store-file.cjs');
 const { taskToEvent, reminderToEvent, wrapCalendar } = require('./shared/ics.cjs');
 
@@ -214,6 +216,7 @@ function snoozeItem(evt) {
     r.due = Date.now() + ms;
     r.fired = false;
     r.done = false;
+    r.armed = false;
     persist();
     broadcast('reminders', list);
   } else {
@@ -248,12 +251,24 @@ function completeItem(evt) {
   }
 }
 
+function sendBrief() {
+  state.settings = { ...state.settings, briefLast: todayStr() };
+  persist();
+  broadcast('settings', state.settings);
+  if (!Notification.isSupported()) return;
+  const { title, body } = buildBrief(state);
+  const n = new Notification({ title, body, icon: ICON });
+  n.on('click', showMain);
+  n.show();
+}
+
 function checkDue() {
-  const { changed, events } = processDueItems(state);
+  if (briefStatus(state, Date.now(), startedAt) === 'send') sendBrief();
+  const { changed, remindersChanged, events } = processDueItems(state);
   for (const evt of events) notifyEvent(evt);
   if (changed) {
     persist();
-    if (events.some((e) => e.kind === 'reminder')) broadcast('reminders', state.reminders);
+    if (remindersChanged) broadcast('reminders', state.reminders);
     if (events.some((e) => e.kind === 'task')) broadcast('tasks', state.tasks);
   }
 }

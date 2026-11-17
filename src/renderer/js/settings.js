@@ -1,5 +1,6 @@
 import * as store from './store.js';
 import { THEMES, resolveTheme } from './theme.js';
+import { esc } from './util.js';
 
 const api = window.cloudnook;
 
@@ -135,6 +136,8 @@ export function openSettings() {
         </section>
         <section><h3>Notifications</h3>
           ${row('Snooze length', 'Used by reminder snooze and notification actions', seg('snoozeMinutes', [['10', '10m'], ['15', '15m'], ['30', '30m'], ['60', '1h']], String(s.snoozeMinutes || 10)))}
+          ${row('Morning brief', 'One notification: forecast, what is due, and rain clashing with outdoor tasks', toggle('brief', s.brief))}
+          ${s.brief ? row('Brief time', 'Sent once a day, if Cloudnook is running', `<input type="time" data-btime value="${esc(s.briefTime)}" aria-label="Brief time">`) : ''}
         </section>
         <section><h3>Data</h3>
           ${row('Local encryption', encLabel, `<span class="dim">${enc.available ? 'safeStorage' : 'plaintext fallback'}</span>`)}
@@ -214,8 +217,10 @@ export function openSettings() {
     const el = e.target;
     if (el.dataset.toggle) {
       patch({ [el.dataset.toggle]: el.checked });
+      if (el.dataset.toggle === 'brief') render();
       if (el.dataset.toggle === 'launchAtLogin') api.setLogin(el.checked);
     }
+    if (el.dataset.btime !== undefined && el.value) patch({ briefTime: el.value, briefLast: '' });
     if (el.dataset.cbg !== undefined || el.dataset.accent !== undefined) render();
   });
 

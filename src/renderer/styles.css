@@ -168,7 +168,7 @@ body.editing .addbar { display: flex; }
 .link { color: var(--accent); font-size: .8rem; }
 .chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); font-size: .82rem; }
 .chip:hover { background: var(--card-hover); }
-input[type="text"], .txt, input[type="date"], input[type="datetime-local"], select {
+input[type="text"], .txt, input[type="date"], input[type="datetime-local"], input[type="time"], select {
   background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px; outline: none; min-width: 0; transition: .15s; color-scheme: dark; }
 [data-tone="light"] input, [data-tone="light"] select { color-scheme: light; }
 .txt:focus, input[type="date"]:focus, input[type="datetime-local"]:focus, select:focus { border-color: var(--accent); }
@@ -298,6 +298,8 @@ body.noanim *, body.noanim *::before { animation: none !important; transition: n
 .task { flex-direction: column; align-items: stretch; gap: 6px; }
 .task-main { display: flex; align-items: center; gap: 8px; width: 100%; }
 .task-meta { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 52px; }
+.task .bestwin { font-size: .72rem; padding: 2px 8px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--fg); } .task .bestwin.dim { background: var(--line); color: var(--fg-dim); }
+.task [data-outdoor][aria-pressed="true"] { opacity: 1; color: var(--accent); }
 .task .tag { font-size: .7rem; padding: 2px 8px; border-radius: 999px; background: var(--line); color: var(--fg-dim); }
 .expand { width: 22px; height: 22px; flex: none; border-radius: 6px; color: var(--fg-dim); font-size: .75rem; }
 .expand:hover { background: var(--card-hover); }
@@ -392,6 +394,7 @@ body.solo { background: none; min-height: 0; height: 100vh; overflow: hidden; }
 .solo-frame.wid-now .wbody { height: 100vh; }
 
 .row2 select { width: 112px; flex: none; }
+.row2 .cond { flex: 1; width: auto; } .row2 .cval { flex: none; width: 76px; }
 .results .here { color: var(--accent); }
 
 /* ---------- desktop summary widget ---------- */

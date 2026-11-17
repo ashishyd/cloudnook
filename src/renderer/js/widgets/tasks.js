@@ -1,5 +1,6 @@
 import * as store from '../store.js';
-import { esc, uid, pad, parseLocal } from '../util.js';
+import { esc, uid, pad, parseLocal, fmtClock, UNIT_SYM } from '../util.js';
+import { bestWindow } from '../bestwindow.js';
 
 const api = window.cloudnook;
 const PRIO = ['Low', 'Medium', 'High'];
@@ -21,6 +22,19 @@ function dueChip(t) {
   return `<span class="due ${cls}">${label}</span>`;
 }
 
+function bestChip(t) {
+  if (!t.outdoor || t.done) return '';
+  const { weather, settings } = store.get();
+  if (!weather) return '<span class="bestwin dim">Best time: waiting for the forecast</span>';
+  const w = bestWindow(weather, t.due);
+  if (!w) return '<span class="bestwin dim">No dry daylight window in the forecast</span>';
+  const day = w.start.slice(0, 10) === weather.current.time.slice(0, 10) ? 'Today'
+    : parseLocal(w.start).toLocaleDateString(undefined, { weekday: 'short' });
+  const hr = (s, add = 0) => fmtClock((+s.slice(11, 13) + add) % 24, 0, settings.clock24);
+  const temp = w.temp == null ? '' : ` · ${w.temp}${UNIT_SYM.temp[settings.temp] || '°'}`;
+  return `<span class="bestwin">Best: ${day} ${hr(w.start)}–${hr(w.end, 1)} · dry${temp}</span>`;
+}
+
 function parseTags(raw) {
   return [...new Set(String(raw || '')
     .split(/[,#]+/)
@@ -35,7 +49,7 @@ function allTags(tasks) {
 }
 
 export default {
-  id: 'tasks', title: 'Tasks', keys: ['tasks', 'taskLists', 'activeTaskList'],
+  id: 'tasks', title: 'Tasks', keys: ['tasks', 'taskLists', 'activeTaskList', 'weather'],
   mount(root) {
     root.innerHTML = `
       <div class="ph"><div class="progress"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" class="rtrack"/><circle cx="18" cy="18" r="15" class="rfill"/></svg><b></b></div>
@@ -101,11 +115,12 @@ export default {
           <span class="tt p${t.prio}" contenteditable="plaintext-only" spellcheck="false">${esc(t.title)}</span>
           ${dueChip(t)}
           ${subs.length ? `<span class="subcount">${doneSubs}/${subs.length}</span>` : ''}
+          <button type="button" class="iconish" data-outdoor aria-pressed="${!!t.outdoor}" title="Outdoor task: show the best dry daylight window" aria-label="Outdoor task">Out</button>
           <button type="button" class="iconish" data-cal title="Add to Calendar" aria-label="Add to Calendar">Cal</button>
           ${api.platform === 'darwin' ? '<button type="button" class="iconish" data-rem title="Add to Reminders" aria-label="Add to Reminders">Rem</button>' : ''}
           <button type="button" class="x" aria-label="Delete">×</button>
         </div>
-        <div class="task-meta">${tagHtml}</div>
+        <div class="task-meta">${tagHtml}${bestChip(t)}</div>
         ${open ? `<div class="subs">
           ${subs.map((s) => `<div class="sub ${s.done ? 'done' : ''}" data-sid="${s.id}">
             <button type="button" class="check sm" aria-label="Toggle subtask"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></button>
@@ -200,6 +215,10 @@ export default {
       if (e.target.closest('.expand')) {
         if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
         draw();
+        return;
+      }
+      if (e.target.closest('[data-outdoor]')) {
+        save(tasks.map((t) => (t.id === id ? { ...t, outdoor: !t.outdoor } : t)));
         return;
       }
       if (e.target.closest('[data-cal]')) {
