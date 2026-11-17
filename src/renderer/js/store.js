@@ -1,6 +1,6 @@
 const api = window.cloudnook;
 
-export const WIDGET_IDS = ['now', 'details', 'hourly', 'daily', 'radar', 'tasks', 'reminders', 'notes'];
+export const WIDGET_IDS = ['now', 'details', 'hourly', 'daily', 'radar', 'tasks', 'reminders', 'notes', 'activities'];
 
 export const DEFAULTS = {
   settings: {
@@ -25,6 +25,7 @@ export const DEFAULTS = {
     { id: 'tasks', size: 4, visible: true },
     { id: 'reminders', size: 4, visible: true },
     { id: 'notes', size: 4, visible: true },
+    { id: 'activities', size: 8, visible: true },
   ],
   taskLists: [{ id: 'inbox', name: 'Inbox' }],
   activeTaskList: 'inbox',

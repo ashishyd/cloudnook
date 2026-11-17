@@ -1,5 +1,8 @@
+import { skyTheme } from './sky.js';
+
 export const THEMES = {
   system:   { name: 'System',   tone: 'system', bg: ['#0b1026', '#1b2a6b', '#0f766e'], accent: '#7cc4ff' },
+  sky:      { name: 'Sky',      tone: 'dark',  bg: ['#0b1026', '#1b2a6b', '#2f7fd6'], accent: '#ffd166' },
   aurora:   { name: 'Aurora',   tone: 'dark',  bg: ['#0b1026', '#1b2a6b', '#0f766e'], accent: '#7cc4ff' },
   midnight: { name: 'Midnight', tone: 'dark',  bg: ['#05060d', '#10121f', '#2a1459'], accent: '#a78bfa' },
   sunset:   { name: 'Sunset',   tone: 'dark',  bg: ['#1f0f2e', '#7a1f5c', '#e8643a'], accent: '#ffb36b' },
@@ -21,7 +24,11 @@ export function getOsDark() {
   return osDark;
 }
 
-export function resolveTheme(settings) {
+export function resolveTheme(settings, weather = null) {
+  if (settings.theme === 'sky') {
+    const t = skyTheme(weather) || THEMES.sky;
+    return { ...t, accent: settings.accent || t.accent };
+  }
   if (settings.theme === 'system') {
     const base = osDark ? THEMES.midnight : THEMES.daylight;
     return { ...base, name: 'System', tone: osDark ? 'dark' : 'light', accent: settings.accent || base.accent };
@@ -45,7 +52,7 @@ function luminance(hex) {
 
 export function applyTheme(state) {
   const s = state.settings;
-  const t = resolveTheme(s);
+  const t = resolveTheme(s, state.weather);
   const root = document.documentElement;
   const dark = t.tone === 'dark';
   const set = (k, v) => root.style.setProperty(k, v);

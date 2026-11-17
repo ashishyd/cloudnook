@@ -102,7 +102,7 @@ export function openSettings() {
 
   function render() {
     const s = store.get().settings;
-    const t = resolveTheme(s);
+    const t = resolveTheme(s, store.get().weather);
     const canInstall = update?.status === 'ready';
     const encLabel = enc.active ? 'On (OS keychain)' : enc.available ? 'Available — saves encrypted' : 'Unavailable on this system';
     modal.innerHTML = `

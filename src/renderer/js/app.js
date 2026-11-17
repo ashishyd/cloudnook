@@ -193,7 +193,7 @@ async function upgradeIpLocation() {
 
 const DESKTOP_WIDGETS = [
   ['summary', 'Weather summary', 'Compact card for your desktop'], ['tasks', 'Tasks', 'Check things off from the desktop'],
-  ['reminders', 'Reminders', 'Upcoming and due reminders'], ['notes', 'Sticky notes', 'Notes always in sight'],
+  ['reminders', 'Reminders', 'Upcoming and due reminders'], ['notes', 'Sticky notes', 'Notes always in sight'], ['activities', 'Activity scores', 'Is it a good time to run, cycle, dry washing?'],
   ['now', 'Weather — large', 'Animated current conditions'], ['hourly', 'Weather — hourly', 'Hour-by-hour for any day'],
   ['daily', 'Weather — 14 days', 'Two-week outlook'], ['details', 'Weather — conditions', 'Wind, UV, humidity, sun'],
   ['radar', 'Weather — radar', 'Precipitation radar near you'],
@@ -522,6 +522,7 @@ function bootSolo(id) {
       applyTheme(store.get());
       if (!soloName && store.get().weather && store.get().weather.units !== unitsKey(store.get().settings)) loadWeather(true);
     }
+    if (key === 'weather' && store.get().settings.theme === 'sky') applyTheme(store.get());
     if (key === 'layout' && !soloName && !silent) renderGrid();
     if ((key === 'weather' || key === 'dismissedAlerts') && !soloName) renderAlertBanner();
     if ((key === 'location' || key === 'savedLocations') && !soloName) renderLocationBar();

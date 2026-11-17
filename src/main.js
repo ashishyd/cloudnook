@@ -20,10 +20,10 @@ const INDEX = path.join(__dirname, 'renderer', 'index.html');
 const PRELOAD = path.join(__dirname, 'preload.js');
 const WIDGET_SIZES = {
   summary: [190, 190], now: [440, 300], hourly: [620, 420], daily: [420, 560],
-  details: [400, 520], radar: [560, 480], tasks: [380, 500], reminders: [380, 500], notes: [420, 460],
+  details: [400, 520], radar: [560, 480], tasks: [380, 500], reminders: [380, 500], notes: [420, 460], activities: [420, 540],
 };
 const WIDGET_LABELS = [
-  ['summary', 'Weather summary'], ['tasks', 'Tasks'], ['reminders', 'Reminders'], ['notes', 'Sticky notes'],
+  ['summary', 'Weather summary'], ['tasks', 'Tasks'], ['reminders', 'Reminders'], ['notes', 'Sticky notes'], ['activities', 'Activity scores'],
   ['now', 'Weather — large'], ['hourly', 'Weather — hourly'], ['daily', 'Weather — 14 days'],
   ['details', 'Weather — conditions'], ['radar', 'Weather — radar'],
 ];

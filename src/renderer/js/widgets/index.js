@@ -7,7 +7,8 @@ import tasks from './tasks.js';
 import reminders from './reminders.js';
 import notes from './notes.js';
 import summary from './summary.js';
+import activities from './activities.js';
 
 export default Object.fromEntries(
-  [now, details, hourly, daily, radar, tasks, reminders, notes, summary].map((w) => [w.id, w]),
+  [now, details, hourly, daily, radar, tasks, reminders, notes, summary, activities].map((w) => [w.id, w]),
 );

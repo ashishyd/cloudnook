@@ -1,6 +1,7 @@
 import * as store from '../store.js';
 import { esc, uid, pad, parseLocal, fmtClock, UNIT_SYM } from '../util.js';
 import { bestWindow } from '../bestwindow.js';
+import { stamp, stampHtml } from '../memory.js';
 
 const api = window.cloudnook;
 const PRIO = ['Low', 'Medium', 'High'];
@@ -120,7 +121,7 @@ export default {
           ${api.platform === 'darwin' ? '<button type="button" class="iconish" data-rem title="Add to Reminders" aria-label="Add to Reminders">Rem</button>' : ''}
           <button type="button" class="x" aria-label="Delete">×</button>
         </div>
-        <div class="task-meta">${tagHtml}${bestChip(t)}</div>
+        <div class="task-meta">${tagHtml}${bestChip(t)}${t.done ? stampHtml(t.doneWx, 'Done in') : ''}</div>
         ${open ? `<div class="subs">
           ${subs.map((s) => `<div class="sub ${s.done ? 'done' : ''}" data-sid="${s.id}">
             <button type="button" class="check sm" aria-label="Toggle subtask"><svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7"/></svg></button>
@@ -253,7 +254,11 @@ export default {
       }
 
       if (e.target.closest('.check') && !e.target.closest('.sub')) {
-        save(tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)));
+        save(tasks.map((t) => {
+          if (t.id !== id) return t;
+          const { doneWx, ...rest } = t;
+          return t.done ? { ...rest, done: false } : { ...rest, done: true, doneWx: stamp(store.get().weather, store.get().settings) };
+        }));
       } else if (e.target.closest('.x') && !e.target.closest('.sub')) {
         save(tasks.filter((t) => t.id !== id));
         expanded.delete(id);

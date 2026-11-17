@@ -1,5 +1,6 @@
 import * as store from '../store.js';
 import { esc, uid, debounce } from '../util.js';
+import { stamp, stampHtml } from '../memory.js';
 
 export const NOTE_COLORS = ['#ffe97a', '#ffb3c7', '#a8f0c6', '#a6d8ff', '#d5c2ff', '#ffc9a0'];
 let lastColor = NOTE_COLORS[0];
@@ -27,6 +28,7 @@ export default {
             <button data-a="del" title="Delete">×</button>
           </div>
           <textarea placeholder="Write something…" spellcheck="false">${esc(n.text)}</textarea>
+          ${stampHtml(n.wx)}
         </div>`).join('') : '<div class="empty">No notes yet — pick a colour above to stick one.</div>';
       grid.querySelectorAll('textarea').forEach(fit);
     }
@@ -35,7 +37,7 @@ export default {
       const b = e.target.closest('[data-c]');
       if (!b) return;
       lastColor = b.dataset.c;
-      save([...store.get().notes, { id: uid(), text: '', color: lastColor, pinned: false, updated: Date.now() }]);
+      save([...store.get().notes, { id: uid(), text: '', color: lastColor, pinned: false, updated: Date.now(), wx: stamp(store.get().weather, store.get().settings) }]);
       grid.querySelector('textarea')?.focus();
       const first = [...grid.querySelectorAll('.note')].find((n) => !n.querySelector('textarea').value);
       first?.querySelector('textarea').focus();
